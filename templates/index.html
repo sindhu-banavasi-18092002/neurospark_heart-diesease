@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heartbeat Hero: Health Guard - Heart Disease Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0A66C2;
+            --primary-dark: #054a8a;
+            --secondary-color: #1E90FF;
+            --light-blue: #E8F4FF;
+            --success-color: #26A65B;
+            --danger-color: #E74C3C;
+            --warning-color: #F39C12;
+            --card-bg: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-light: #666666;
+            --border-color: #E0E0E0;
+            --shadow-sm: 0 1px 3px rgba(10, 102, 194, 0.08);
+            --shadow-md: 0 4px 12px rgba(10, 102, 194, 0.12);
+            --shadow-lg: 0 10px 25px rgba(10, 102, 194, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--light-blue) 0%, #ffffff 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: var(--card-bg);
+            border-bottom: 2px solid var(--border-color);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: none;
+        }
+
+        header.visible {
+            display: block;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a,
+        .nav-links button {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.4rem;
+        }
+
+        .nav-links a:hover,
+        .nav-links button:hover {
+            color: var(--primary-color);
+            background: var(--light-blue);
+        }
+
+        .btn-logout {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 150px);
+            padding: 2rem 0;
+            margin-top: 1rem;
+        }
+
+        .main-content-full {
+            min-height: auto;
+            padding: 3rem 0;
+            margin-top: 0;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .icon-header {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .icon-header i {
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        /* Landing Page Styles */
+        .landing-container {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .landing-hero {
+            margin-bottom: 3rem;
+        }
+
+        .landing-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 5rem;
+            height: 5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .landing-logo i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .landing-title {
+            font-size: 2.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            animation: slideUp 0.6s ease 0.1s both;
+        }
+
+        .landing-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            animation: slideUp 0.6s ease 0.2s both;
+        }
+
+        .landing-tagline {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            animation: slideUp 0.6s ease 0.3s both;
+        }
+
+        .landing-icons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            animation: slideUp 0.6s ease 0.4s both;
+        }
+
+        .landing-icon-item {
+            text-align: center;
+        }
+
+        .landing-icon-item i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .landing-icon-item p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .landing-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: slideUp 0.6s ease 0.5s both;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.625rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: #fafafa;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+            background: white;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .input-group .form-group {
+            margin-bottom: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 0.625rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(10, 102, 194, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+            width: auto;
+        }
+
+        .btn-secondary:hover {
+            background: #0b5dd4;
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-ghost:hover {
+            background: var(--light-blue);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Link Styles */
+        .link-text {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+        }
+
+        .link-text a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .link-text a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        /* Grid Layout for Prediction Form */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-section-title i {
+            font-size: 1.25rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 1.5rem 0;
+        }
+
+        /* Result Section */
+        .result-container {
+            padding: 2rem;
+            background: var(--light-blue);
+            border-radius: 0.75rem;
+            border-left: 5px solid var(--primary-color);
+            margin: 2rem 0;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-container.high-risk {
+            background: #FCE4E6;
+            border-left-color: var(--danger-color);
+        }
+
+        .result-container.low-risk {
+            background: #E8F5E9;
+            border-left-color: var(--success-color);
+        }
+
+        .result-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-container.high-risk .result-icon {
+            color: var(--danger-color);
+        }
+
+        .result-container.low-risk .result-icon {
+            color: var(--success-color);
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .result-container.high-risk .result-text {
+            color: var(--danger-color);
+        }
+
+        .result-container.low-risk .result-text {
+            color: var(--success-color);
+        }
+
+        .result-subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-note {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.625rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .modal-body h3 {
+            color: var(--primary-color);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .modal-body ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-body li {
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body strong {
+            color: var(--text-dark);
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 0.5rem;
+            }
+
+            .main-content {
+                min-height: calc(100vh - 120px);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links.mobile-hidden {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--card-bg);
+                flex-direction: column;
+                padding: 1rem;
+                border-bottom: 2px solid var(--border-color);
+                gap: 0.5rem;
+            }
+
+            .nav-links.mobile-hidden.active {
+                display: flex;
+            }
+
+            .btn {
+                padding: 0.75rem 1rem;
+                font-size: 0.95rem;
+            }
+
+            .landing-title {
+                font-size: 2rem;
+            }
+
+            .landing-subtitle {
+                font-size: 1.25rem;
+            }
+
+            .landing-icons {
+                gap: 1rem;
+            }
+
+            .landing-buttons {
+                flex-direction: column;
+            }
+
+            .landing-buttons .btn {
+                width: 100%;
+            }
+        }
+
+        /* Accessibility */
+        :focus-visible {
+            outline: 2px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+
+        /* Print Styles */
+        @media print {
+            header {
+                display: none;
+            }
+
+            .btn {
+                display: none;
+            }
+
+            .result-container {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (hidden until login) -->
+    <header id="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                Heartbeat Hero
+            </a>
+            <button class="menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav class="nav-links" id="navLinks">
+                <a href="#home" onclick="scrollToHome(event)">Home</a>
+                <button onclick="openAboutModal()">About</button>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-info-circle"></i> About Heartbeat Hero</h2>
+                <button class="close-btn" onclick="closeAboutModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <h3>System Overview</h3>
+                <p>Heartbeat Hero: Health Guard is an intelligent <strong>Heart Disease Risk Assessment System</strong> designed to predict the likelihood of heart disease in patients based on clinical test results. This system is developed as a college machine learning project to demonstrate practical applications of supervised learning in healthcare.</p>
+
+                <h3>Purpose</h3>
+                <p>The primary goal of Heartbeat Hero is to:</p>
+                <ul>
+                    <li>Provide preliminary risk assessment for heart disease screening</li>
+                    <li>Support clinical decision-making with data-driven predictions</li>
+                    <li>Demonstrate machine learning applications in medical diagnosis</li>
+                    <li>Educate students on real-world ML deployment in healthcare</li>
+                </ul>
+
+                <h3>Machine Learning Algorithms</h3>
+                <p>Heartbeat Hero compares Logistic Regression, K-Nearest Neighbors and Random Forest using cross-validation, and uses the best performer to estimate the probability of heart disease.</p>
+
+                <h3>Data Analysis Features</h3>
+                <p>The system analyzes 13 clinical parameters including:</p>
+                <ul>
+                    <li>Demographic information (age, gender)</li>
+                    <li>Cardiovascular metrics (blood pressure, cholesterol, max heart rate)</li>
+                    <li>ECG and exercise test results (ST depression, slope, angina)</li>
+                    <li>Blood sugar, major vessels and thalassemia type</li>
+                </ul>
+
+                <h3>Academic Disclaimer</h3>
+                <p><strong>Important:</strong> This system is an educational tool and <strong>NOT a substitute for professional medical diagnosis</strong>. Predictions should only be used as preliminary screening assistance. Always consult with qualified healthcare professionals for accurate diagnosis, treatment, and medical advice.</p>
+
+                <h3>Project Information</h3>
+                <p>Developed as a Final Year College Project demonstrating real-world applications of machine learning in clinical decision support systems. The system emphasizes accuracy, user experience, and responsible AI deployment in healthcare settings.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="main-content" id="mainContent">
+        <div class="container">
+
+            <!-- Landing Page -->
+            <div id="landingPage" class="page active">
+                <div class="landing-container">
+                    <div class="landing-hero">
+                        <div class="landing-logo">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h1 class="landing-title">Heartbeat Hero</h1>
+                        <h2 class="landing-subtitle">Health Guard</h2>
+                        <p class="landing-tagline">Protecting heart health through intelligent machine learning</p>
+                    </div>
+
+                    <div class="landing-icons">
+                        <div class="landing-icon-item">
+                            <i class="fas fa-heart"></i>
+                            <p>Smart Detection</p>
+                        </div>
+                        <div class="landing-icon-item">
+                            <i class="fas fa-chart-line"></i>
+                            <p>Risk Analysis</p>
+                        </div>
+                        <div class="landing-icon-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <p>Health Protection</p>
+                        </div>
+                    </div>
+
+                    <div class="landing-buttons">
+                        <button class="btn btn-primary" onclick="showPage('loginPage')">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                        <button class="btn btn-secondary" onclick="showPage('registerPage')">
+                            <i class="fas fa-user-plus"></i> Register
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Page -->
+            <div id="loginPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="icon-header">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h1>Welcome Back</h1>
+                        <p>Sign in to access your heart health assessment</p>
+                    </div>
+
+                    <div id="loginAlertContainer"></div>
+
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" name="email" placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+
+                    <div class="link-text">
+                        Don't have an account? <a onclick="showPage('registerPage')">Register here</a>
+                    </div>
+
+                    <div class="link-text">
+                        <a onclick="showPage('landingPage')">← Back to Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="registerPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="icon-header">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h1>Create Account</h1>
+                        <p>Join Heartbeat Hero to begin your health assessment journey</p>
+                    </div>
+
+                    <div id="registerAlertContainer"></div>
+
+                    <form id="registerForm" onsubmit="handleRegister(event)">
+                        <div class="input-group">
+                            <div class="form-group">
+                                <label for="firstName">First Name</label>
+                                <input type="text" id="firstName" name="firstName" placeholder="Enter your first name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" id="lastName" name="lastName" placeholder="Enter your last name" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registerEmail">Email Address</label>
+                            <input type="email" id="registerEmail" name="email" placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" name="password" placeholder="Enter a strong password" required>
+                            <p class="helper-text">Password must be at least 6 characters long</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-check"></i> Create Account
+                        </button>
+                    </form>
+
+                    <div class="link-text">
+                        Already have an account? <a onclick="showPage('loginPage')">Sign in here</a>
+                    </div>
+
+                    <div class="link-text">
+                        <a onclick="showPage('landingPage')">← Back to Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard/Prediction Page -->
+            <div id="dashboardPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="icon-header">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <h1>Heart Disease Risk Assessment</h1>
+                        <p>Enter your health information for accurate prediction</p>
+                    </div>
+
+                    <div id="alertContainer"></div>
+
+                    <form id="predictionForm" onsubmit="handlePrediction(event)">
+
+                        <!-- Demographics Section -->
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                <i class="fas fa-user-circle"></i> Demographics
+                            </div>
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="age">Age (years)</label>
+                                    <input type="number" id="age" name="age" min="18" max="120" placeholder="e.g., 45" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sex">Gender</label>
+                                    <select id="sex" name="sex" required>
+                                        <option value="">Select gender</option>
+                                        <option value="1">Male</option>
+                                        <option value="0">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Cardiovascular Metrics Section -->
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                <i class="fas fa-heartbeat"></i> Cardiovascular Metrics
+                            </div>
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="cp">Chest Pain Type</label>
+                                    <select id="cp" name="cp" required>
+                                        <option value="">Select type</option>
+                                        <option value="0">Asymptomatic</option>
+                                        <option value="1">Atypical Angina</option>
+                                        <option value="2">Non-anginal Pain</option>
+                                        <option value="3">Typical Angina</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="trestbps">Resting BP (mmHg)</label>
+                                    <input type="number" id="trestbps" name="trestbps" min="50" max="250" placeholder="e.g., 120" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="chol">Cholesterol (mg/dL)</label>
+                                    <input type="number" id="chol" name="chol" min="100" max="600" placeholder="e.g., 200" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="thalach">Max Heart Rate</label>
+                                    <input type="number" id="thalach" name="thalach" min="50" max="250" placeholder="e.g., 150" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="oldpeak">ST Depression (Oldpeak)</label>
+                                    <input type="number" id="oldpeak" name="oldpeak" step="0.1" min="0" max="10" placeholder="e.g., 1.5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="slope">ST Slope</label>
+                                    <select id="slope" name="slope" required>
+                                        <option value="">Select slope</option>
+                                        <option value="0">Downsloping</option>
+                                        <option value="1">Flat</option>
+                                        <option value="2">Upsloping</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Lab Results Section -->
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                <i class="fas fa-flask"></i> Lab Results
+                            </div>
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="fbs">Fasting BS > 120 mg/dL</label>
+                                    <select id="fbs" name="fbs" required>
+                                        <option value="">Select</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="restecg">Resting ECG</label>
+                                    <select id="restecg" name="restecg" required>
+                                        <option value="">Select result</option>
+                                        <option value="0">Normal</option>
+                                        <option value="1">LV Hypertrophy</option>
+                                        <option value="2">ST-T Abnormality</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="form-group">
+                                    <label for="ca">Major Vessels</label>
+                                    <select id="ca" name="ca" required>
+                                        <option value="">Select count</option>
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="thal">Thalassemia Type</label>
+                                    <select id="thal" name="thal" required>
+                                        <option value="">Select type</option>
+                                        <option value="2">Normal</option>
+                                        <option value="1">Fixed Defect</option>
+                                        <option value="3">Reversible Defect</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Exercise Info -->
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                <i class="fas fa-heart"></i> Exercise Response
+                            </div>
+                            <div class="form-group">
+                                <label for="exang">Exercise-Induced Angina</label>
+                                <select id="exang" name="exang" required>
+                                    <option value="">Select</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-brain"></i> Generate Prediction
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Result Display (hidden by default) -->
+                <div id="resultDisplay" style="display: none; margin-top: 2rem;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="icon-header">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h1>Assessment Complete</h1>
+                            <p>Your personalized health risk report</p>
+                        </div>
+
+                        <div id="resultContainer"></div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button class="btn btn-primary" onclick="newPrediction()">
+                                <i class="fas fa-redo"></i> New Assessment
+                            </button>
+                            <button class="btn btn-ghost" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ========== Page Navigation ==========
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageName).classList.add('active');
+            
+            // Update header visibility
+            const header = document.getElementById('header');
+            if (pageName === 'dashboardPage') {
+                header.classList.add('visible');
+            } else {
+                header.classList.remove('visible');
+            }
+            
+            // Adjust main content height
+            const mainContent = document.getElementById('mainContent');
+            if (pageName === 'dashboardPage') {
+                mainContent.classList.add('main-content-full');
+            } else {
+                mainContent.classList.remove('main-content-full');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            closeMobileMenu();
+            
+            // Clear alerts
+            document.getElementById('alertContainer').innerHTML = '';
+            document.getElementById('loginAlertContainer').innerHTML = '';
+            document.getElementById('registerAlertContainer').innerHTML = '';
+        }
+
+        // ========== Authentication Functions ==========
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple validation
+            if (!email || !password) {
+                showLoginAlert('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // For demo purposes, accept any valid email/password
+            if (password.length < 6) {
+                showLoginAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            // Store authentication state (client-side demo)
+            localStorage.setItem('isAuthenticated', 'true');
+            localStorage.setItem('userEmail', email);
+            
+            // Clear form
+            document.getElementById('loginForm').reset();
+            
+            // Show success and redirect to dashboard
+            showLoginAlert('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+                showPage('dashboardPage');
+            }, 1000);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validation
+            if (!firstName || !lastName || !email || !password || !confirmPassword) {
+                showRegisterAlert('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showRegisterAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showRegisterAlert('Passwords do not match', 'error');
+                return;
+            }
+            
+            // Store user data (client-side demo)
+            localStorage.setItem('isAuthenticated', 'true');
+            localStorage.setItem('userEmail', email);
+            localStorage.setItem('userName', firstName + ' ' + lastName);
+            
+            // Clear form
+            document.getElementById('registerForm').reset();
+            
+            // Show success and redirect
+            showRegisterAlert('Account created successfully! Redirecting...', 'success');
+            setTimeout(() => {
+                showPage('dashboardPage');
+            }, 1000);
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear authentication
+                localStorage.removeItem('isAuthenticated');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userName');
+                
+                // Clear forms
+                document.getElementById('predictionForm').reset();
+                document.getElementById('loginForm').reset();
+                document.getElementById('registerForm').reset();
+                document.getElementById('alertContainer').innerHTML = '';
+                document.getElementById('resultDisplay').style.display = 'none';
+                
+                // Redirect to landing page
+                showPage('landingPage');
+            }
+        }
+
+        // ========== Alert Functions ==========
+        function showAlert(message, type) {
+            const alertHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHTML;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    document.getElementById('alertContainer').innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        function showLoginAlert(message, type) {
+            const alertHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.getElementById('loginAlertContainer').innerHTML = alertHTML;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    document.getElementById('loginAlertContainer').innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        function showRegisterAlert(message, type) {
+            const alertHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.getElementById('registerAlertContainer').innerHTML = alertHTML;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    document.getElementById('registerAlertContainer').innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        // ========== Navigation Functions ==========
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+            navLinks.classList.toggle('mobile-hidden');
+        }
+
+        function closeMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.remove('active');
+            navLinks.classList.remove('mobile-hidden');
+        }
+
+        function scrollToHome(e) {
+            e.preventDefault();
+            document.getElementById('mainContent').scrollIntoView({ behavior: 'smooth' });
+            closeMobileMenu();
+        }
+
+        // ========== Modal Functions ==========
+        function openAboutModal() {
+            document.getElementById('aboutModal').classList.add('active');
+            closeMobileMenu();
+        }
+
+        function closeAboutModal() {
+            document.getElementById('aboutModal').classList.remove('active');
+        }
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('aboutModal');
+            if (event.target === modal) {
+                closeAboutModal();
+            }
+        });
+
+        // ========== Prediction Functions ==========
+        function handlePrediction(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(document.getElementById('predictionForm'));
+            
+            // Validate all fields
+            for (let [key, value] of formData.entries()) {
+                if (value === '') {
+                    showAlert('Please fill in all required fields', 'error');
+                    return;
+                }
+            }
+
+            document.getElementById('alertContainer').innerHTML = '';
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showAlert(data.error, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                } else {
+                    displayResult(data.prediction, data.probability);
+                    document.getElementById('predictionForm').style.display = 'none';
+                    document.getElementById('resultDisplay').style.display = 'block';
+                    window.scrollTo(0, 0);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error processing prediction. Please try again.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            });
+        }
+
+        function displayResult(prediction, probability) {
+            const isHighRisk = prediction === 1;
+            const riskLevel = isHighRisk ? 'High Risk' : 'Low Risk';
+            const riskClass = isHighRisk ? 'high-risk' : 'low-risk';
+            const icon = isHighRisk 
+                ? '<i class="fas fa-exclamation-triangle"></i>' 
+                : '<i class="fas fa-heart"></i>';
+            const message = isHighRisk 
+                ? 'Elevated Risk Detected' 
+                : 'Low Risk Assessment';
+            const description = isHighRisk 
+                ? 'Our analysis indicates elevated risk factors. Please consult with a healthcare professional for further evaluation and guidance.'
+                : 'Our analysis indicates favorable cardiac health indicators. Continue maintaining healthy lifestyle practices.';
+
+            const resultHTML = `
+                <div class="result-container ${riskClass}">
+                    <div class="result-icon">
+                        ${icon}
+                    </div>
+                    <div class="result-text">
+                        ${riskLevel}
+                    </div>
+                    <div class="result-subtitle">
+                        ${message}
+                    </div>
+                    <div style="text-align: center; margin-top: 0.5rem; font-weight: 600;">
+                        Estimated probability of heart disease: ${probability}%
+                    </div>
+                    <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem;">
+                        ${description}
+                    </div>
+                    <div class="result-note">
+                        <strong>⚠️ Medical Disclaimer:</strong> This assessment is based on machine learning algorithms and <strong>is not a substitute for professional medical diagnosis</strong>. Results should be discussed with a qualified healthcare provider. Always seek professional medical advice for diagnosis and treatment.
+                    </div>
+                </div>
+            `;
+            document.getElementById('resultContainer').innerHTML = resultHTML;
+        }
+
+        function newPrediction() {
+            document.getElementById('predictionForm').reset();
+            document.getElementById('predictionForm').style.display = 'block';
+            document.getElementById('resultDisplay').style.display = 'none';
+            document.getElementById('alertContainer').innerHTML = '';
+            window.scrollTo(0, 0);
+        }
+
+        // ========== Initialize ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const isAuthenticated = localStorage.getItem('isAuthenticated');
+            if (isAuthenticated) {
+                showPage('dashboardPage');
+            } else {
+                showPage('landingPage');
+            }
+            
+            // Close mobile menu on nav link click
+            document.querySelectorAll('.nav-links a, .nav-links button').forEach(item => {
+                item.addEventListener('click', closeMobileMenu);
+            });
+        });
+
+        // Close mobile menu when pressing Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeMobileMenu();
+                closeAboutModal();
+            }
+        });
+    </script>
+</body>
+</html>
